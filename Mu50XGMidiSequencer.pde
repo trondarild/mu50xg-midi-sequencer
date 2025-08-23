@@ -433,7 +433,6 @@ public void addTrack() {
 
 public void openPianoRoll() {
   if (selectedTrackIndex != -1) {
-    // FIXED: Use the new isSketchVisible() method to check if the window is open
     if (pianoRollWindow == null || !pianoRollWindow.isSketchVisible()) {
       pianoRollWindow = new PianoRollWindow(tracks.get(selectedTrackIndex));
     } else {
@@ -666,6 +665,7 @@ class Track {
 // =================================================================
 class PianoRollWindow extends PApplet {
   Track currentTrack;
+  boolean isClosed = false;
   
   // Grid properties
   float noteHeight = 12;
@@ -696,6 +696,17 @@ class PianoRollWindow extends PApplet {
     pianoRollCp5.addLabel("trackLabel").setPosition(10,10).setText("Track: " + currentTrack.name);
   }
   
+  // FIXED: This method overrides the default exit behavior to prevent the main app from closing.
+  @Override
+  public void exit() {
+    println("Piano Roll window closing...");
+    isClosed = true;
+    noLoop(); // Stop the draw loop of this PApplet
+    Frame frame = (Frame) ((processing.awt.PSurfaceAWT.SmoothCanvas)surface.getNative()).getFrame();
+    frame.setVisible(false); // Hide the frame
+    frame.dispose(); // Release windowing system resources
+  }
+  
   public void setTrack(Track t) {
     this.currentTrack = t;
     surface.setTitle("Piano Roll - Track: " + (currentTrack.channel + 1));
@@ -704,11 +715,18 @@ class PianoRollWindow extends PApplet {
     }
   }
   
-  // FIXED: Replaced isShowing() with the more robust isSketchVisible()
   public boolean isSketchVisible() {
+    if (isClosed || surface == null) {
+        return false;
+    }
     // This robustly checks if the underlying AWT frame of the PApplet is visible.
-    Frame frame = (Frame) ((processing.awt.PSurfaceAWT.SmoothCanvas)surface.getNative()).getFrame();
-    return frame.isVisible();
+    try {
+        Frame frame = (Frame) ((processing.awt.PSurfaceAWT.SmoothCanvas)surface.getNative()).getFrame();
+        return frame.isVisible();
+    } catch (Exception e) {
+        // If the surface has been disposed, this can throw an error.
+        return false;
+    }
   }
 
   public void draw() {
