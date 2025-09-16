@@ -3,6 +3,10 @@
  * * A multi-track MIDI sequencer with a piano-roll editor and specific controls
  * for the Yamaha MU-50 XG tone module.
  * * Built by Gemini.
+ *
+ * TODO:
+ * - find documentation for all the midi codes involved in the xg standard
+ *
  * * LIBRARIES REQUIRED:
  * 1. TheMidiBus: For MIDI communication.
  * 2. ControlP5: For the graphical user interface (GUI).
